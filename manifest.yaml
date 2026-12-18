@@ -27,7 +27,7 @@ spec:
       component: mongodb
       tier: db
   serviceName: "mongodb-headless"
-  replicas: 2 
+  replicas: 4
   # pod definition 
   template:
     metadata:
