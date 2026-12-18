@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user
+  namespace: roboshop
+data:
+   MONGO_URL="mongodb://mongodb:27017/users" 
+    REDIS_URL="redis://redis:6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user
+  namespace: roboshop
+  labels:
+    project: roboshop
+    component: user
+    tier: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      project: roboshop
+    component: user
+    tier: backend
+  template:
+    metadata:
+      labels:
+        project: roboshop
+    component: user
+    tier: backend
+    spec:
+      containers:
+      - name: user
+        image: sreenivasa416/user:1.0.0
+        env:
+        - configMapRef:
+            name: user
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "100m"
+            memory: "128Mi"
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: service
+metadata:
+  name: user
+  namespace: roboshop
+spec:
+  # this service will go and find the pods with below selector labels
+  selector:
+    project: roboshop
+    components: frontend
+    version: v1
+  ports:
+  - protocal: TCP
+    port: 8080 # service port
+    targetPort: 8080 # container port
